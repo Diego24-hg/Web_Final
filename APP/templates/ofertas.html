@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ofertas - GameKeys</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+  <link rel="stylesheet" href="/static/css/estilos.css">
+
+<style>
+.gk-pagination-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 28px 0 8px;
+}
+.gk-page-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(168, 85, 247, 0.22);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+.gk-page-status {
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  margin-right: 6px;
+}
+.gk-page-btn,
+.gk-page-dots {
+  min-width: 38px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: rgba(18, 18, 31, 0.95);
+  color: #d8b4fe;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+}
+.gk-page-btn:hover:not(:disabled) {
+  background: rgba(168, 85, 247, 0.18);
+  color: #fff;
+  border-color: rgba(168, 85, 247, 0.65);
+}
+.gk-page-btn.active {
+  background: linear-gradient(135deg, #7c3aed, #a855f7);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
+}
+.gk-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.gk-page-dots {
+  border-color: rgba(148, 163, 184, 0.18);
+  color: #64748b;
+  background: transparent;
+}
+@media (max-width: 576px) {
+  .gk-page-status { width: 100%; text-align: center; margin-right: 0; }
+  .gk-page-row { gap: 6px; }
+  .gk-page-btn, .gk-page-dots { min-width: 34px; height: 32px; font-size: 0.82rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Página: Página de ofertas con juegos descontados y paginación. -->
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg fondo-navbar sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="/index.html"><span class="logo-gk">🎮 GameKeys</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="/index.html">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link" href="/tienda.html">Tienda</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown">Categorías</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="/pcgaming.html">🖥️ PC Gaming</a></li>
+            <li><a class="dropdown-item active" href="/ofertas.html">🔥 Ofertas</a></li>
+            <li><a class="dropdown-item" href="/topventas.html">⭐ Top Ventas</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="/gift-cards.html">🎁 Gift Cards</a></li>
+      </ul>
+      <div class="search-wrap me-2">
+        <input type="text" id="buscador-input" class="form-control search-input" placeholder="Buscar juegos..." autocomplete="off">
+        <div id="resultado-box" class="resultado-box" style="display:none;"></div>
+      </div>
+      <button id="btn-buscar" class="btn btn-violeta btn-sm me-3">Buscar</button>
+      <a href="/carrito.html" class="btn btn-outline-violeta btn-sm me-2 cart-badge-wrap">
+        🛒 <span class="badge carrito-badge" style="display:none;">0</span>
+      </a>
+      <div id="auth-zone"></div>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-5">
+  <div class="d-flex align-items-center gap-3 mb-2">
+    <h1 class="section-title mb-0">🔥 Ofertas de <span>Temporada</span></h1>
+  </div>
+  <p style="color:#94a3b8;" class="mb-5">Los mejores descuentos en juegos top. ¡No te los pierdas!</p>
+
+  <!-- En oferta ahora -->
+  <div class="mb-3 d-flex align-items-center gap-2">
+    <span class="pulse-dot pulse-red"></span>
+    <h5 class="mb-0 fw-700" style="color:#f1f5f9;">En oferta ahora</h5>
+    <span class="badge" style="background:rgba(239,68,68,0.2);color:#f87171;" id="cnt-oferta">0</span>
+  </div>
+  <div class="row" id="juegos-oferta"></div>
+
+  <!-- Precio regular -->
+  <div id="section-regular" class="mt-5">
+    <div class="mb-3 d-flex align-items-center gap-2">
+      <span class="pulse-dot" style="background:#64748b;width:10px;height:10px;border-radius:50%;display:inline-block;"></span>
+      <h5 class="mb-0 fw-700" style="color:#94a3b8;">Precio regular</h5>
+      <span class="badge" style="background:rgba(100,116,139,0.2);color:#94a3b8;" id="cnt-regular">0</span>
+    </div>
+    <div class="row" id="juegos-regular"></div>
+  </div>
+
+  <div id="paginacion-ofertas" class="gk-pagination-wrap"></div>
+
+  <!-- Empty state -->
+  <div id="empty-state" class="empty-state" style="display:none;">
+    <div class="empty-icon">😔</div>
+    <h5>No hay ofertas activas</h5>
+    <p>Vuelve pronto para ver nuevas promociones</p>
+    <a href="/tienda.html" class="btn btn-violeta">Ver todos los juegos</a>
+  </div>
+</div>
+
+<div class="modal fade" id="modalJuego" tabindex="-1"></div>
+
+<footer class="footer-main mt-5">
+  <div class="container text-center" style="font-size:0.8rem;color:#475569;">
+    © 2024 GameKeys. Todos los derechos reservados.
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+<script>
+const PAGE_SIZE = 6;
+let paginaActualOfertas = 1;
+
+// Carga ofertas iniciales.
+
+function initPagina() {
+  renderOfertas();
+}
+
+// Muestra juegos con descuento.
+
+function renderOfertas() {
+  const enOferta  = JUEGOS.filter(j => j.descuento > 0 && j.stock > 0);
+  const regulares = JUEGOS.filter(j => j.descuento === 0 && j.stock > 0);
+  const lista = [...enOferta, ...regulares];
+
+  document.getElementById('cnt-oferta').textContent  = enOferta.length;
+  document.getElementById('cnt-regular').textContent = regulares.length;
+
+  const conOferta  = document.getElementById('juegos-oferta');
+  const conRegular = document.getElementById('juegos-regular');
+  const empty      = document.getElementById('empty-state');
+  const secRegular = document.getElementById('section-regular');
+
+  if (!lista.length) {
+    empty.style.display = '';
+    secRegular.style.display = 'none';
+    document.getElementById('paginacion-ofertas').innerHTML = '';
+    return;
+  }
+
+  empty.style.display = 'none';
+
+  const totalPaginas = Math.ceil(lista.length / PAGE_SIZE);
+  if (paginaActualOfertas > totalPaginas) paginaActualOfertas = totalPaginas;
+  if (paginaActualOfertas < 1) paginaActualOfertas = 1;
+
+  const inicio = (paginaActualOfertas - 1) * PAGE_SIZE;
+  const paginaItems = lista.slice(inicio, inicio + PAGE_SIZE);
+
+  const ofertaPagina = paginaItems.filter(j => j.descuento > 0);
+  const regularPagina = paginaItems.filter(j => j.descuento === 0);
+
+  conOferta.innerHTML = ofertaPagina.length
+    ? ofertaPagina.map(j => crearOfertaCard(j)).join('')
+    : '<div class="col-12 py-3" style="color:#64748b;">En esta página no hay juegos con descuento</div>';
+
+  if (regularPagina.length) {
+    secRegular.style.display = '';
+    conRegular.innerHTML = regularPagina.map(j => crearRegularCard(j)).join('');
+  } else {
+    secRegular.style.display = 'none';
+    conRegular.innerHTML = '';
+  }
+
+  renderPaginacion(lista.length, paginaActualOfertas, 'paginacion-ofertas');
+}
+
+// Cambia página de ofertas.
+
+function cambiarPaginaOfertas(pagina) {
+  paginaActualOfertas = pagina;
+  renderOfertas();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+// Dibuja controles de paginación.
+
+
+function renderPaginacion(totalItems, pagina, containerId) {
+  const cont = document.getElementById(containerId);
+  if (!cont) return;
+
+  const totalPaginas = Math.ceil(totalItems / PAGE_SIZE);
+  if (totalPaginas <= 1) {
+    cont.innerHTML = '';
+    return;
+  }
+
+  let html = `<div class="gk-page-row">`;
+  html += `<span class="gk-page-status">Página ${pagina} de ${totalPaginas}</span>`;
+  html += `<button class="gk-page-btn" ${pagina === 1 ? 'disabled' : ''} onclick="cambiarPaginaOfertas(${pagina - 1})">‹</button>`;
+
+  let ultimoAgregado = 0;
+  for (let i = 1; i <= totalPaginas; i++) {
+    const mostrar = i === 1 || i === totalPaginas || Math.abs(i - pagina) <= 1;
+    if (!mostrar) continue;
+
+    if (ultimoAgregado && i - ultimoAgregado > 1) {
+      html += `<span class="gk-page-dots">…</span>`;
+    }
+
+    html += `<button class="gk-page-btn ${i === pagina ? 'active' : ''}" onclick="cambiarPaginaOfertas(${i})">${i}</button>`;
+    ultimoAgregado = i;
+  }
+
+  html += `<button class="gk-page-btn" ${pagina === totalPaginas ? 'disabled' : ''} onclick="cambiarPaginaOfertas(${pagina + 1})">›</button>`;
+  html += `<button class="gk-page-btn" ${pagina === totalPaginas ? 'disabled' : ''} onclick="cambiarPaginaOfertas(${totalPaginas})">Última »</button>`;
+  html += `</div>`;
+
+  cont.innerHTML = html;
+}
+
+// Crea tarjeta normal de juego.
+
+function crearRegularCard(j) {
+  const final = precioFinal(j);
+  return `
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="game-card" style="opacity:0.65;" onclick="renderModalJuego(${j.id})">
+        <div class="card-img-wrap" style="height:140px;cursor:pointer;">
+          <img src="${j.imagen}" alt="${j.nombre}" loading="lazy">
+        </div>
+        <div class="card-body py-2">
+          <div class="genre-badge mb-1">${j.genero}</div>
+          <h6 class="card-title" style="font-size:0.88rem;">${j.nombre}</h6>
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="precio-final" style="font-size:0.95rem;">$${final.toFixed(2)}</span>
+            <button class="btn btn-violeta btn-sm" style="font-size:0.75rem;padding:3px 10px;"
+                    onclick="event.stopPropagation();renderModalJuego(${j.id})">Ver</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// Crea tarjeta destacada para ofertas.
+
+function crearOfertaCard(j) {
+  const final = precioFinal(j);
+  return `
+    <div class="col-lg-4 col-md-6 mb-4">
+      <div class="game-card oferta-card">
+        <div class="card-img-wrap" onclick="renderModalJuego(${j.id})" role="button">
+          <img src="${j.imagen}" alt="${j.nombre}" loading="lazy">
+          <div class="discount-badge" style="font-size:0.9rem;padding:4px 10px;">-${j.descuento}%</div>
+        </div>
+        <div class="card-body">
+          <div class="genre-badge">${j.genero}</div>
+          <h6 class="card-title">${j.nombre}</h6>
+          <p class="card-text">${(j.descripcion||'').slice(0,80)}…</p>
+          <div class="developer-tag">🏢 ${j.desarrollador}</div>
+          <div class="mb-2">${renderPlataformas(j.plataformas)}</div>
+          <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mt-auto">
+            <div>
+              <span class="precio-original">$${j.precio.toFixed(2)}</span>
+              <span class="precio-final" style="font-size:1.2rem;">$${final.toFixed(2)}</span>
+              <span class="precio-descuento">-${j.descuento}%</span>
+            </div>
+            <button class="btn btn-violeta btn-sm" onclick="renderModalJuego(${j.id})">🛒 Comprar</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+</script></script>
+</body>
+</html>

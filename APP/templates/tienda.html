@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda - GameKeys</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+  <link rel="stylesheet" href="/static/css/estilos.css">
+
+<style>
+.gk-pagination-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 28px 0 8px;
+}
+.gk-page-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(168, 85, 247, 0.22);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+.gk-page-status {
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  margin-right: 6px;
+}
+.gk-page-btn,
+.gk-page-dots {
+  min-width: 38px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: rgba(18, 18, 31, 0.95);
+  color: #d8b4fe;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+}
+.gk-page-btn:hover:not(:disabled) {
+  background: rgba(168, 85, 247, 0.18);
+  color: #fff;
+  border-color: rgba(168, 85, 247, 0.65);
+}
+.gk-page-btn.active {
+  background: linear-gradient(135deg, #7c3aed, #a855f7);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
+}
+.gk-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.gk-page-dots {
+  border-color: rgba(148, 163, 184, 0.18);
+  color: #64748b;
+  background: transparent;
+}
+@media (max-width: 576px) {
+  .gk-page-status { width: 100%; text-align: center; margin-right: 0; }
+  .gk-page-row { gap: 6px; }
+  .gk-page-btn, .gk-page-dots { min-width: 34px; height: 32px; font-size: 0.82rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Página: Página de tienda con filtros, stock y paginación. -->
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg fondo-navbar sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="/index.html"><span class="logo-gk">🎮 GameKeys</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="/index.html">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link active" href="/tienda.html">Tienda</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Categorías</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="/pcgaming.html">🖥️ PC Gaming</a></li>
+            <li><a class="dropdown-item" href="/ofertas.html">🔥 Ofertas</a></li>
+            <li><a class="dropdown-item" href="/topventas.html">⭐ Top Ventas</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="/gift-cards.html">🎁 Gift Cards</a></li>
+      </ul>
+      <div class="search-wrap me-2">
+        <input type="text" id="buscador-input" class="form-control search-input" placeholder="Buscar juegos..." autocomplete="off">
+        <div id="resultado-box" class="resultado-box" style="display:none;"></div>
+      </div>
+      <button id="btn-buscar" class="btn btn-violeta btn-sm me-3">Buscar</button>
+      <a href="/carrito.html" class="btn btn-outline-violeta btn-sm me-2 cart-badge-wrap">
+        🛒 <span class="badge carrito-badge" style="display:none;">0</span>
+      </a>
+      <div id="auth-zone"></div>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-5">
+  <h1 class="section-title">🕹️ Tienda de <span>Claves</span></h1>
+
+  <!-- Filter bar -->
+  <div class="search-bar-page">
+    <div class="row g-3 align-items-center">
+      <div class="col-md-4">
+        <input type="text" id="tienda-search" class="form-control" placeholder="🔍 Buscar en tienda..." oninput="filtrarJuegos()">
+      </div>
+      <div class="col-md-6">
+        <div class="d-flex flex-wrap gap-2" id="genero-btns">
+          <button class="genero-btn active" data-genero="todos" onclick="setGenero(this,'todos')">Todos</button>
+        </div>
+      </div>
+      <div class="col-md-2">
+        <div class="form-check stock-toggle">
+          <input class="form-check-input" type="checkbox" id="solo-stock" onchange="filtrarJuegos()">
+          <label class="form-check-label" for="solo-stock">Solo con stock</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Available games -->
+  <div class="mb-3 d-flex align-items-center gap-2">
+    <span class="pulse-dot pulse-green"></span>
+    <h5 class="mb-0 fw-700" style="color:#f1f5f9;">Disponibles</h5>
+    <span class="badge" style="background:rgba(34,197,94,0.2);color:#22c55e;" id="cnt-disponibles">0</span>
+  </div>
+  <div class="row" id="juegos-disponibles"></div>
+
+  <!-- Out of stock -->
+  <div id="section-agotados" class="mt-4">
+    <div class="mb-3 d-flex align-items-center gap-2">
+      <span class="pulse-dot pulse-red"></span>
+      <h5 class="mb-0 fw-700" style="color:#f1f5f9;">Sin stock</h5>
+      <span class="badge" style="background:rgba(239,68,68,0.2);color:#ef4444;" id="cnt-agotados">0</span>
+    </div>
+    <div class="row" id="juegos-agotados"></div>
+  </div>
+
+  <div id="paginacion-tienda" class="gk-pagination-wrap"></div>
+
+  <!-- Empty state -->
+  <div id="empty-state" class="empty-state" style="display:none;">
+    <div class="empty-icon">🔍</div>
+    <h5>Sin resultados</h5>
+    <p>Prueba con otro término de búsqueda o cambia los filtros</p>
+    <button class="btn btn-violeta" onclick="limpiarFiltros()">Limpiar filtros</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal fade" id="modalJuego" tabindex="-1"></div>
+
+<footer class="footer-main mt-5">
+  <div class="container text-center" style="font-size:0.8rem;color:#475569;">
+    © 2024 GameKeys. Todos los derechos reservados.
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/app.js"></script>
+<script>
+const PAGE_SIZE = 6;
+let paginaActual = 1;
+let generoActivo = 'todos';
+
+// Lee filtros iniciales y renderiza tienda.
+
+function initPagina() {
+  const btnsWrap = document.getElementById('genero-btns');
+  GENEROS.forEach(g => {
+    const btn = document.createElement('button');
+    btn.className = 'genero-btn';
+    btn.dataset.genero = g.nombre;
+    btn.textContent = `${g.emoji} ${g.nombre}`;
+    btn.onclick = () => setGenero(btn, g.nombre);
+    btnsWrap.appendChild(btn);
+  });
+
+  const params = new URLSearchParams(location.search);
+  const qParam  = params.get('q');
+  const gParam  = params.get('genero');
+  const fParam  = params.get('filtro');
+  const pParam  = params.get('plataforma');
+
+  paginaActual = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
+
+  if (qParam) document.getElementById('tienda-search').value = qParam;
+  if (gParam) {
+    generoActivo = gParam;
+    document.querySelectorAll('.genero-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.genero === gParam);
+    });
+  }
+
+  filtrarJuegos(fParam, pParam, true);
+}
+
+// Cambia el género filtrado.
+
+function setGenero(btn, g) {
+  generoActivo = g;
+  document.querySelectorAll('.genero-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filtrarJuegos();
+}
+
+// Filtra juegos por búsqueda, género, stock y plataforma.
+
+function filtrarJuegos(filtroParam, plataformaParam, mantenerPagina = false) {
+  if (!mantenerPagina) paginaActual = 1;
+
+  const q          = (document.getElementById('tienda-search').value || '').toLowerCase();
+  const soloStock  = document.getElementById('solo-stock').checked;
+  const filtro     = filtroParam || new URLSearchParams(location.search).get('filtro');
+  const plataforma = plataformaParam || new URLSearchParams(location.search).get('plataforma');
+
+  let lista = [...JUEGOS];
+
+  if (q) {
+    lista = lista.filter(j =>
+      (j.nombre || '').toLowerCase().includes(q) ||
+      (j.genero || '').toLowerCase().includes(q) ||
+      (j.desarrollador || '').toLowerCase().includes(q)
+    );
+  }
+
+  if (generoActivo && generoActivo !== 'todos') {
+    lista = lista.filter(j => j.genero === generoActivo);
+  }
+
+  if (plataforma) {
+    const p = plataforma.toLowerCase();
+    lista = lista.filter(j => (j.plataformas || []).some(pl => pl.toLowerCase().includes(p)));
+  }
+
+  if (filtro === 'oferta') lista = lista.filter(j => j.descuento > 0);
+  if (filtro === 'topventas') lista = lista.sort((a, b) => (b.ventas || 0) - (a.ventas || 0));
+  if (soloStock) lista = lista.filter(j => j.stock > 0);
+
+  const totalDisponibles = lista.filter(j => j.stock > 0).length;
+  const totalAgotados    = soloStock ? 0 : lista.filter(j => j.stock === 0).length;
+
+  const conDisp = document.getElementById('juegos-disponibles');
+  const conAgot = document.getElementById('juegos-agotados');
+  const empty   = document.getElementById('empty-state');
+  const secAg   = document.getElementById('section-agotados');
+
+  document.getElementById('cnt-disponibles').textContent = totalDisponibles;
+  document.getElementById('cnt-agotados').textContent    = totalAgotados;
+
+  if (!lista.length) {
+    conDisp.innerHTML = '';
+    conAgot.innerHTML = '';
+    empty.style.display = '';
+    secAg.style.display = 'none';
+    document.getElementById('paginacion-tienda').innerHTML = '';
+    return;
+  }
+
+  empty.style.display = 'none';
+
+  const totalPaginas = Math.ceil(lista.length / PAGE_SIZE);
+  if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+  if (paginaActual < 1) paginaActual = 1;
+
+  const inicio = (paginaActual - 1) * PAGE_SIZE;
+  const paginaItems = lista.slice(inicio, inicio + PAGE_SIZE);
+
+  const disponibles = paginaItems.filter(j => j.stock > 0);
+  const agotados    = soloStock ? [] : paginaItems.filter(j => j.stock === 0);
+
+  conDisp.innerHTML = disponibles.length
+    ? disponibles.map(j => crearGameCard(j, false)).join('')
+    : '<div class="col-12 text-center py-3" style="color:#64748b;">En esta página no hay juegos disponibles</div>';
+
+  if (agotados.length) {
+    secAg.style.display = '';
+    conAgot.innerHTML = agotados.map(j => crearGameCard(j, true)).join('');
+  } else {
+    secAg.style.display = 'none';
+    conAgot.innerHTML = '';
+  }
+
+  renderPaginacion(lista.length, paginaActual, 'paginacion-tienda');
+}
+
+// Cambia la página de resultados.
+
+function cambiarPaginaTienda(pagina) {
+  paginaActual = pagina;
+  filtrarJuegos(null, null, true);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+// Dibuja controles de paginación.
+
+
+function renderPaginacion(totalItems, pagina, containerId) {
+  const cont = document.getElementById(containerId);
+  if (!cont) return;
+
+  const totalPaginas = Math.ceil(totalItems / PAGE_SIZE);
+  if (totalPaginas <= 1) {
+    cont.innerHTML = '';
+    return;
+  }
+
+  let html = `<div class="gk-page-row">`;
+  html += `<span class="gk-page-status">Página ${pagina} de ${totalPaginas}</span>`;
+  html += `<button class="gk-page-btn" ${pagina === 1 ? 'disabled' : ''} onclick="cambiarPaginaTienda(${pagina - 1})">‹</button>`;
+
+  let ultimoAgregado = 0;
+  for (let i = 1; i <= totalPaginas; i++) {
+    const mostrar = i === 1 || i === totalPaginas || Math.abs(i - pagina) <= 1;
+    if (!mostrar) continue;
+
+    if (ultimoAgregado && i - ultimoAgregado > 1) {
+      html += `<span class="gk-page-dots">…</span>`;
+    }
+
+    html += `<button class="gk-page-btn ${i === pagina ? 'active' : ''}" onclick="cambiarPaginaTienda(${i})">${i}</button>`;
+    ultimoAgregado = i;
+  }
+
+  html += `<button class="gk-page-btn" ${pagina === totalPaginas ? 'disabled' : ''} onclick="cambiarPaginaTienda(${pagina + 1})">›</button>`;
+  html += `<button class="gk-page-btn" ${pagina === totalPaginas ? 'disabled' : ''} onclick="cambiarPaginaTienda(${totalPaginas})">Última »</button>`;
+  html += `</div>`;
+
+  cont.innerHTML = html;
+}
+
+// Resetea búsqueda y filtros.
+
+function limpiarFiltros() {
+  document.getElementById('tienda-search').value = '';
+  document.getElementById('solo-stock').checked = false;
+  generoActivo = 'todos';
+  paginaActual = 1;
+  document.querySelectorAll('.genero-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.genero === 'todos');
+  });
+  history.replaceState({}, '', location.pathname);
+  filtrarJuegos();
+}
+</script></script>
+</body>
+</html>
